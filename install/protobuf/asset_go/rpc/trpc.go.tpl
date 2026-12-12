@@ -300,6 +300,7 @@ var {{$svrNameCamelCase}}Server_ServiceDesc = server.ServiceDesc {
                StreamName: "{{$rpcName}}",
 	       {{- end }}
                 Handler: {{$svrNameCamelCase}}{{$serviceSuffix}}_{{$rpcName}}_Handler,
+                ClientStreams: {{ .ClientStreaming }},
                 ServerStreams: {{ .ServerStreaming }},
             },
         {{- end }}
