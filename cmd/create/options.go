@@ -164,6 +164,14 @@ func (c *Create) fixProtoDirs() error {
 		return fmt.Errorf("locate file in proto dirs failed err: %w", err)
 	}
 
+	c.options.ProtofileAbs = target
+	if filepath.IsAbs(c.options.Protofile) && filepath.VolumeName(c.options.Protofile) != "" {
+		// Protobuf import names cannot carry a Windows drive or share name.
+		c.options.Protofile = filepath.Base(target)
+		c.options.Protodirs = append([]string{filepath.Dir(target)}, c.options.Protodirs...)
+		return nil
+	}
+
 	if c.options.UseBaseName {
 		c.options.Protofile = filepath.Base(target)
 	} else if filepath.IsAbs(c.options.Protofile) {
@@ -172,7 +180,6 @@ func (c *Create) fixProtoDirs() error {
 		c.options.Protofile = strings.TrimPrefix(c.options.Protofile, "./")
 	}
 
-	c.options.ProtofileAbs = target
 	c.options.Protodirs = append(c.options.Protodirs, filepath.Dir(target))
 
 	return nil
