@@ -10,10 +10,30 @@
 package config
 
 import (
+	"os"
+	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/require"
 )
+
+func TestGetCandidateWithMultipleGoPaths(t *testing.T) {
+	root := t.TempDir()
+	first := filepath.Join(root, "first")
+	second := filepath.Join(root, "second")
+	for _, path := range []string{first, second} {
+		require.NoError(t, os.MkdirAll(filepath.Join(path, "bin"), 0755))
+	}
+	want := filepath.Join(second, "bin")
+	separator := string(os.PathListSeparator)
+	t.Setenv("GOPATH", strings.Join([]string{first, second}, separator))
+	t.Setenv("PATH", want+separator+os.Getenv("PATH"))
+
+	got, err := getCandidate()
+	require.NoError(t, err)
+	require.Equal(t, want, got)
+}
 
 func Test_VersionRE(t *testing.T) {
 	type arg struct {

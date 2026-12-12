@@ -119,12 +119,18 @@ func getCandidate() (string, error) {
 	cmd := exec.Command("go", "env", "GOPATH")
 	output, _ := cmd.Output()
 	gopath := strings.TrimSpace(string(output))
-	candidates := []string{
-		filepath.Join(gopath, "bin"),
-		filepath.Join(build.Default.GOPATH, "bin"),
+	var candidates []string
+	for _, paths := range []string{gopath, build.Default.GOPATH} {
+		for _, dir := range filepath.SplitList(paths) {
+			if dir != "" {
+				candidates = append(candidates, filepath.Join(dir, "bin"))
+			}
+		}
+	}
+	candidates = append(candidates,
 		filepath.Join(home, "go", "bin"),
 		filepath.Join(home, "bin"),
-	}
+	)
 	dest := candidates[0]
 	path := os.ExpandEnv(os.Getenv("PATH"))
 	var found bool
